@@ -3,6 +3,7 @@ import { VIEW_TYPE_LEFT_SIDEBAR } from "../types";
 import { CalendarWidget } from "./CalendarWidget";
 import { WeekStripWidget } from "./WeekStripWidget";
 import { DailyOutline } from "./DailyOutline";
+import { DailyPrepLink } from "./DailyPrepLink";
 import { MeetingsPanel } from "./MeetingsPanel";
 import { RecurringPanel } from "./RecurringPanel";
 import { toDateStr, fromDateStr, dailyNotePath } from "../utils/dateUtils";
@@ -15,6 +16,7 @@ export interface LeftSidebarConfig {
 export class LeftSidebarView extends ItemView {
   private weekStrip: WeekStripWidget | null = null;
   private calendar: CalendarWidget | null = null;
+  private dailyPrepLink: DailyPrepLink | null = null;
   private dailyOutline: DailyOutline | null = null;
   private meetingsPanel: MeetingsPanel | null = null;
   private recurringPanel: RecurringPanel | null = null;
@@ -97,6 +99,11 @@ export class LeftSidebarView extends ItemView {
       );
     }
 
+    // Daily Prep
+    this.dailyPrepLink = new DailyPrepLink(container, this.app, (file) => {
+      this.openFileCallback(file);
+    });
+
     // Daily Outline
     this.dailyOutline = new DailyOutline(container, this.app, (file, line) => {
       this.openFileCallback(file, line);
@@ -132,6 +139,7 @@ export class LeftSidebarView extends ItemView {
 
   async refreshPanels() {
     if (this.weekStrip) await this.weekStrip.refresh();
+    if (this.dailyPrepLink) await this.dailyPrepLink.update(this.selectedDateStr);
     if (this.dailyOutline) await this.dailyOutline.update(this.selectedDateStr);
     if (this.meetingsPanel) await this.meetingsPanel.update(this.selectedDateStr);
     if (this.recurringPanel) await this.recurringPanel.update(this.selectedDateStr);
@@ -162,6 +170,7 @@ export class LeftSidebarView extends ItemView {
   async onClose() {
     this.weekStrip?.destroy();
     this.calendar?.destroy();
+    this.dailyPrepLink?.destroy();
     this.dailyOutline?.destroy();
     this.meetingsPanel?.destroy();
     this.recurringPanel?.destroy();

@@ -38,6 +38,10 @@ export function recurringFolderPath(): string {
   return "meetings/recurring";
 }
 
+export function dailySummariesFolderPath(): string {
+  return "DailySummaries";
+}
+
 export function imageFolderPath(dateStr: string): string {
   return `images/${dateStr}`;
 }
